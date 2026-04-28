@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktif: Eksplorasi Harga & Karakteristik Berlian</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            margin: 0;
+            background: #f5f3ef;
+            color: #2c3e2f;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 2.1rem;
+            letter-spacing: -0.5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #5a6e5a;
+            margin-top: 0;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 12px;
+        }
+        .controls-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 18px 24px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+        .ctrl-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .ctrl-group label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #3a5e3a;
+        }
+        select, .slider-value {
+            padding: 8px 12px;
+            border-radius: 30px;
+            border: 1px solid #ccc;
+            background: #fefef7;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .filter-group label {
+            font-weight: 600;
+            margin-right: 6px;
+        }
+        .filter-group div {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .filter-group label span {
+            font-weight: normal;
+            margin-left: 4px;
+        }
+        .slider-container {
+            min-width: 220px;
+        }
+        input[type="range"] {
+            width: 180px;
+            margin: 0 8px;
+        }
+        .stats {
+            background: #e9ece5;
+            border-radius: 40px;
+            padding: 6px 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .chart-wrapper {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+            padding: 12px;
+        }
+        svg {
+            display: block;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+        }
+        .tooltip {
+            position: absolute;
+            background: #1e2a1e;
+            color: #f0f0e0;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            pointer-events: none;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 100;
+            max-width: 280px;
+            backdrop-filter: blur(2px);
+        }
+        .loading {
+            text-align: center;
+            padding: 60px;
+            font-size: 1.4rem;
+            color: #4a6741;
+        }
+        .writeup {
+            margin-top: 40px;
+            background: #fffef7;
+            border-radius: 24px;
+            padding: 28px 32px;
+            line-height: 1.55;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            border: 1px solid #e2e0d4;
+        }
+        .writeup h2 {
+            margin-top: 0;
+            color: #2b4b2b;
+            border-left: 5px solid #9bbb7b;
+            padding-left: 16px;
+        }
+        a {
+            color: #5a8f4c;
+            text-decoration: none;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            margin: 20px 0 10px;
+            color: #7c8a6e;
+        }
+        @media (max-width: 780px) {
+            .controls-panel { flex-direction: column; align-items: stretch; }
+            .filter-group { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>💎 Visualisasi Interaktif: Berlian</h1>
+    <div class="subtitle">Hubungan Karat, Harga, Potongan & Warna — Filter Dinamis + Animasi Halus</div>
+
+    <div class="controls-panel">
+        <div class="ctrl-group">
+            <label>Sumbu X</label>
+            <select id="xAxis">
+                <option value="carat" selected>Carat (berat)</option>
+                <option value="depth">Depth (%)</option>
+                <option value="table">Table (%)</option>
+                <option value="price">Harga (USD)</option>
+                <option value="x">Panjang x (mm)</option>
+                <option value="y">Lebar y (mm)</option>
+                <option value="z">Tinggi z (mm)</option>
+            </select>
+        </div>
+        <div class="ctrl-group">
+            <label>Sumbu Y</label>
+            <select id="yAxis">
+                <option value="price" selected>Harga (USD)</option>
+                <option value="carat">Carat (berat)</option>
+                <option value="depth">Depth (%)</option>
+                <option value="table">Table (%)</option>
+                <option value="x">Panjang x (mm)</option>
+                <option value="y">Lebar y (mm)</option>
+                <option value="z">Tinggi z (mm)</option>
+            </select>
+        </div>
+        <div class="ctrl-group slider-container">
+            <label>⚖️ Filter Carat: <span id="caratRangeLabel">0.2 – 2.5</span></label>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span id="minCaratVal" style="font-size:0.8rem;">0.2</span>
+                <input type="range" id="caratMinSlider" min="0.2" max="3.0" step="0.01" value="0.2">
+                <input type="range" id="caratMaxSlider" min="0.2" max="3.0" step="0.01" value="3.0">
+                <span id="maxCaratVal" style="font-size:0.8rem;">3.0</span>
+            </div>
+        </div>
+        <div class="stats" id="statsDisplay">📊 Menampilkan: -- dari -- berlian</div>
+    </div>
+
+    <div class="controls-panel" style="justify-content: flex-start; gap: 30px; flex-wrap: wrap;">
+        <div class="ctrl-group">
+            <label>✂️ Potongan (Cut)</label>
+            <div id="cutFilters" class="filter-group"></div>
+        </div>
+        <div class="ctrl-group">
+            <label>🎨 Warna (Color D=terbaik → J)</label>
+            <div id="colorFilters" class="filter-group"></div>
+        </div>
+    </div>
+
+    <div class="chart-wrapper">
+        <div id="vis-container"></div>
+    </div>
+    <div class="tooltip" id="tooltip"></div>
+
+    <div class="writeup">
+        <h2>📖 Rasional Desain & Interaksi</h2>
+        <p><strong>Pertanyaan utama:</strong> Bagaimana hubungan antara berat (carat) dan harga berlian? Apakah potongan (cut) dan warna (color) mempengaruhi pola tersebut? Visualisasi membantu calon pembeli & analis perhiasan memahami trade-off.</p>
+        <p><strong>Encoding visual:</strong> Scatter plot dengan posisi (X,Y) merepresentasikan dua variabel numerik. Warna titik mengacu pada kualitas <strong>potongan (cut)</strong> karena bersifat kategorikal (5 level) dan mudah dibedakan. Ukuran titik seragam (dengan hover diperbesar) untuk menjaga fokus pada distribusi.</p>
+        <p><strong>Teknik interaksi & animasi:</strong>  
+            <ul>
+            <li><strong>Dynamic queries</strong> – checkbox filter cut & color; perubahan langsung memperbarui plot dengan transisi D3 (750ms).</li>
+            <li><strong>Filter rentang carat (slider ganda)</strong> – memungkinkan eksplorasi subset berdasarkan berat, animasi fade in/out.</li>
+            <li><strong>Pemilihan sumbu dinamis</strong> – dropdown untuk X dan Y, sumbu otomatis menyesuaikan skala.</li>
+            <li><strong>Details-on-demand (tooltip)</strong> – saat hover, tampilkan harga, karat, potongan, warna, kejernihan, dan nilai kedua sumbu.</li>
+            <li><strong>Animasi transisi</strong> – titik masuk/keluar berubah radius dan opasitas, memberikan umpan balik visual yang halus.</li>
+            </ul>
+        </p>
+        <p><strong>Alternatif yang dipertimbangkan:</strong> Awalnya ingin menggunakan brush untuk zoom, tapi slider carat lebih intuitif untuk eksplorasi berdasarkan berat. Juga sempat memikirkan heatmap, namun scatter plot lebih ekspresif untuk melihat korelasi bivariat.</p>
+        <p><strong>Proses pengembangan:</strong> Dataset asli memiliki 53.940 baris; diambil sampel 5.000 untuk performa smooth di browser. Total waktu pengerjaan ~10 jam (termasuk debugging D3 transitions, handling slider ganda, dan penulisan dokumentasi). Bagian paling kompleks adalah sinkronisasi dua slider carat (min–max) dan data join dengan key unik (menggabungkan beberapa properti).</p>
+        <p><strong>Sumber data:</strong> Diamonds dataset dari ggplot2 (R) – <a href="https://raw.githubusercontent.com/tidyverse/ggplot2/main/data-raw/diamonds.csv" target="_blank">URL publik</a>. Visualisasi ini terinspirasi dari <em>NameGrapher</em> dan <em>HomeFinder</em> untuk pendekatan dynamic queries.</p>
+        <p><strong>Fitur unggulan:</strong> Filter carat ganda, statistik jumlah titik real-time, dan animasi halus saat semua kontrol diubah.</p>
+    </div>
+    <footer>Data: diamonds (ggplot2) | Dibangun dengan D3.js | Transisi interaktif</footer>
+</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
+    // ======================== GLOBAL =========================
+    const fullData = [];      // akan diisi setelah loading
+    let currentFiltered = [];
+    let xAttr = "carat", yAttr = "price";
+    let minCarat = 0.2, maxCarat = 3.0;
+    let selectedCuts = new Set();
+    let selectedColors = new Set();
+
+    // SVG & margin
+    const margin = { top: 30, right: 35, bottom: 55, left: 70 };
+    const width = 900 - margin.left - margin.right;
+    const height = 540 - margin.top - margin.bottom;
+    let svg, xScale, yScale, tooltipDiv, xAxisG, yAxisG, xLabel, yLabel;
+
+    // Warna untuk Cut
+    let cutColorScale;
+
+    // Helper attribute labels
+    const attrLabels = {
+        carat: "Carat (berat)", depth: "Depth (%)", table: "Table (%)",
+        price: "Harga (USD)", x: "Panjang x (mm)", y: "Lebar y (mm)", z: "Tinggi z (mm)"
+    };
+
+    // ======================== LOAD DATA ======================
+    const dataUrl = "https://raw.githubusercontent.com/tidyverse/ggplot2/main/data-raw/diamonds.csv";
+    const container = d3.select("#vis-container");
+    container.html(`<div class="loading">✨ Memuat data berlian... ✨</div>`);
+
+    d3.csv(dataUrl).then(raw => {
+        // parsing numerik
+        raw.forEach(d => {
+            d.carat = +d.carat;
+            d.depth = +d.depth;
+            d.table = +d.table;
+            d.price = +d.price;
+            d.x = +d.x;
+            d.y = +d.y;
+            d.z = +d.z;
+            d.cut = d.cut;
+            d.color = d.color;
+            d.clarity = d.clarity;
+        });
+        // sampling 5000 titik untuk performa (tetapi tetap representatif)
+        const sampled = d3.shuffle(raw.slice()).slice(0, 5500);
+        fullData.push(...sampled);
+        
+        // Inisialisasi set filter
+        const allCuts = [...new Set(fullData.map(d => d.cut))].sort();
+        const allColors = [...new Set(fullData.map(d => d.color))].sort();
+        allCuts.forEach(c => selectedCuts.add(c));
+        allColors.forEach(c => selectedColors.add(c));
+
+        // Buat checkbox dinamis
+        const cutDiv = d3.select("#cutFilters");
+        cutDiv.html("");
+        allCuts.forEach(cut => {
+            const label = cutDiv.append("label").style("background","#f3f0e8").style("border-radius","30px").style("padding","4px 12px").style("cursor","pointer");
+            label.append("input")
+                .attr("type", "checkbox")
+                .attr("value", cut)
+                .property("checked", true)
+                .on("change", function() { updateSelectedCuts(); refreshVisualization(); });
+            label.append("span").text(cut);
+        });
+        const colorDiv = d3.select("#colorFilters");
+        colorDiv.html("");
+        allColors.forEach(col => {
+            const label = colorDiv.append("label").style("background","#f3f0e8").style("border-radius","30px").style("padding","4px 12px").style("cursor","pointer");
+            label.append("input")
+                .attr("type", "checkbox")
+                .attr("value", col)
+                .property("checked", true)
+                .on("change", function() { updateSelectedColors(); refreshVisualization(); });
+            label.append("span").text(col);
+        });
+
+        // Slider carat min & max
+        const globalMinCarat = d3.min(fullData, d => d.carat);
+        const globalMaxCarat = d3.max(fullData, d => d.carat);
+        d3.select("#caratMinSlider").attr("min", globalMinCarat).attr("max", globalMaxCarat).attr("value", globalMinCarat);
+        d3.select("#caratMaxSlider").attr("min", globalMinCarat).attr("max", globalMaxCarat).attr("value", globalMaxCarat);
+        d3.select("#minCaratVal").text(globalMinCarat.toFixed(2));
+        d3.select("#maxCaratVal").text(globalMaxCarat.toFixed(2));
+        minCarat = globalMinCarat;
+        maxCarat = globalMaxCarat;
+        d3.select("#caratRangeLabel").text(`${minCarat.toFixed(2)} – ${maxCarat.toFixed(2)}`);
+
+        d3.select("#caratMinSlider").on("input", function() {
+            let newMin = +this.value;
+            let maxV = +d3.select("#caratMaxSlider").property("value");
+            if (newMin > maxV) { newMin = maxV; d3.select(this).property("value", maxV); }
+            minCarat = newMin;
+            d3.select("#minCaratVal").text(minCarat.toFixed(2));
+            d3.select("#caratRangeLabel").text(`${minCarat.toFixed(2)} – ${maxCarat.toFixed(2)}`);
+            refreshVisualization();
+        });
+        d3.select("#caratMaxSlider").on("input", function() {
+            let newMax = +this.value;
+            let minV = +d3.select("#caratMinSlider").property("value");
+            if (newMax < minV) { newMax = minV; d3.select(this).property("value", minV); }
+            maxCarat = newMax;
+            d3.select("#maxCaratVal").text(maxCarat.toFixed(2));
+            d3.select("#caratRangeLabel").text(`${minCarat.toFixed(2)} – ${maxCarat.toFixed(2)}`);
+            refreshVisualization();
+        });
+
+        // Buat visualisasi awal
+        initSVG();
+        cutColorScale = d3.scaleOrdinal().domain(allCuts).range(d3.schemeTableau10.slice(0,5));
+        refreshVisualization();
+
+        container.html(""); // hilangkan loading
+        container.append("div").attr("id", "chart-svg");
+        svg = d3.select("#chart-svg")
+            .append("svg")
+            .attr("width", width + margin.left + margin.right)
+            .attr("height", height + margin.top + margin.bottom)
+            .append("g")
+            .attr("transform", `translate(${margin.left},${margin.top})`);
+        
+        xScale = d3.scaleLinear().range([0, width]);
+        yScale = d3.scaleLinear().range([height, 0]);
+        xAxisG = svg.append("g").attr("class", "x-axis").attr("transform", `translate(0,${height})`);
+        yAxisG = svg.append("g").attr("class", "y-axis");
+        xLabel = svg.append("text").attr("class", "x-label").attr("text-anchor", "middle").attr("x", width/2).attr("y", height+38).style("font-size","13px").style("fill","#2c3e2f");
+        yLabel = svg.append("text").attr("class", "y-label").attr("text-anchor", "middle").attr("transform", "rotate(-90)").attr("y", -48).attr("x", -height/2).style("font-size","13px").style("fill","#2c3e2f");
+        tooltipDiv = d3.select("#tooltip");
+        draw();
+    }).catch(err => {
+        container.html(`<div class="loading" style="color:red;">❌ Gagal memuat data: ${err.message}<br>Coba refresh atau periksa koneksi.</div>`);
+        console.error(err);
+    });
+
+    function updateSelectedCuts() {
+        selectedCuts.clear();
+        d3.selectAll("#cutFilters input:checked").each(function() { selectedCuts.add(this.value); });
+    }
+    function updateSelectedColors() {
+        selectedColors.clear();
+        d3.selectAll("#colorFilters input:checked").each(function() { selectedColors.add(this.value); });
+    }
+
+    function getFilteredData() {
+        return fullData.filter(d => 
+            selectedCuts.has(d.cut) && selectedColors.has(d.color) &&
+            d.carat >= minCarat && d.carat <= maxCarat
+        );
+    }
+
+    function refreshVisualization() {
+        if (!svg) return;
+        const filtered = getFilteredData();
+        currentFiltered = filtered;
+        d3.select("#statsDisplay").html(`📊 Menampilkan: ${filtered.length.toLocaleString()} dari ${fullData.length.toLocaleString()} berlian`);
+        draw();
+    }
+
+    function draw() {
+        const newXAttr = d3.select("#xAxis").property("value");
+        const newYAttr = d3.select("#yAxis").property("value");
+        xAttr = newXAttr;
+        yAttr = newYAttr;
+
+        // hitung domain global dari full data agar skala stabil (tidak berubah ekstrim)
+        const xExt = d3.extent(fullData, d => d[xAttr]);
+        const yExt = d3.extent(fullData, d => d[yAttr]);
+        xScale.domain([xExt[0], xExt[1]]).nice();
+        yScale.domain([yExt[0], yExt[1]]).nice();
+
+        xAxisG.transition().duration(700).call(d3.axisBottom(xScale).ticks(8));
+        yAxisG.transition().duration(700).call(d3.axisLeft(yScale).ticks(8));
+        xLabel.text(attrLabels[xAttr]);
+        yLabel.text(attrLabels[yAttr]);
+
+        const circles = svg.selectAll("circle").data(currentFiltered, d => `${d.carat}_${d.price}_${d.cut}_${d.color}_${d.x}_${d.y}`);
+
+        // EXIT
+        circles.exit()
+            .transition().duration(500)
+            .attr("r", 0)
+            .style("opacity", 0)
+            .remove();
+
+        // UPDATE
+        circles.transition().duration(700)
+            .attr("cx", d => xScale(d[xAttr]))
+            .attr("cy", d => yScale(d[yAttr]))
+            .style("fill", d => cutColorScale(d.cut))
+            .style("stroke", "#2a3b2a")
+            .style("stroke-width", 0.6);
+
+        // ENTER
+        const enterCircles = circles.enter()
+            .append("circle")
+            .attr("r", 0)
+            .style("opacity", 0)
+            .attr("cx", d => xScale(d[xAttr]))
+            .attr("cy", d => yScale(d[yAttr]))
+            .style("fill", d => cutColorScale(d.cut))
+            .style("stroke", "#2a3b2a")
+            .style("stroke-width", 0.6);
+
+        enterCircles.transition().duration(700)
+            .attr("r", 4)
+            .style("opacity", 0.7);
+
+        // tooltip events (semua circle)
+        svg.selectAll("circle").on("mouseover", function(event, d) {
+            d3.select(this).transition().duration(150).attr("r", 7).style("opacity", 1);
+            tooltipDiv.style("opacity", 1)
+                .html(`<strong>💰 Harga:</strong> $${d.price.toLocaleString()}<br>
+                       <strong>⚖️ Carat:</strong> ${d.carat}<br>
+                       <strong>✂️ Cut:</strong> ${d.cut}<br>
+                       <strong>🎨 Color:</strong> ${d.color}<br>
+                       <strong>✨ Clarity:</strong> ${d.clarity}<br>
+                       <strong>📐 ${attrLabels[xAttr]}:</strong> ${d[xAttr]}<br>
+                       <strong>📏 ${attrLabels[yAttr]}:</strong> ${d[yAttr]}`)
+                .style("left", (event.pageX + 12) + "px")
+                .style("top", (event.pageY - 28) + "px");
+        }).on("mousemove", function(event) {
+            tooltipDiv.style("left", (event.pageX + 12) + "px").style("top", (event.pageY - 28) + "px");
+        }).on("mouseout", function() {
+            d3.select(this).transition().duration(150).attr("r", 4).style("opacity", 0.7);
+            tooltipDiv.style("opacity", 0);
+        });
+    }
+
+    function initSVG() {
+        if(d3.select("#chart-svg").empty()) {
+            container.html('<div id="chart-svg"></div>');
+        } else {
+            d3.select("#chart-svg").html("");
+        }
+        svg = d3.select("#chart-svg")
+            .append("svg")
+            .attr("width", width + margin.left + margin.right)
+            .attr("height", height + margin.top + margin.bottom)
+            .append("g")
+            .attr("transform", `translate(${margin.left},${margin.top})`);
+        xScale = d3.scaleLinear().range([0, width]);
+        yScale = d3.scaleLinear().range([height, 0]);
+        xAxisG = svg.append("g").attr("class", "x-axis").attr("transform", `translate(0,${height})`);
+        yAxisG = svg.append("g").attr("class", "y-axis");
+        xLabel = svg.append("text").attr("class", "x-label").attr("text-anchor", "middle").attr("x", width/2).attr("y", height+38).style("font-size","13px");
+        yLabel = svg.append("text").attr("class", "y-label").attr("text-anchor", "middle").attr("transform", "rotate(-90)").attr("y", -48).attr("x", -height/2).style("font-size","13px");
+    }
+
+    // Event listeners untuk dropdown & filter
+    d3.select("#xAxis").on("change", () => refreshVisualization());
+    d3.select("#yAxis").on("change", () => refreshVisualization());
+</script>
+</body>
+</html>
